@@ -2,6 +2,8 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import com.android.build.gradle.LibraryExtension
 
 plugins {
+    id("androidx.room") version "2.8.4" apply false
+    id("com.google.devtools.ksp") version "2.3.5" apply false
     kotlin("plugin.serialization") version "2.3.10" apply false
     kotlin("multiplatform") version "2.3.10" apply false
     kotlin("jvm") version "2.3.10" apply false

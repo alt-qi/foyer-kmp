@@ -1,6 +1,6 @@
-# Foyer · lab-3
+# Foyer · lab-4
 
-Каталог и выбор фильма по ID. KinopoiskApi вызывает подборку TOP_250_MOVIES и /films/{id}, DTO преобразуются в Film. Тесты MockEngine проверяют HTTP-ошибки и разбор JSON.
+Room хранит фильмы в файловой БД. Выберите фильм и добавьте в избранное, затем перезапустите приложение и проверьте счётчик. DAO отдаёт список через Flow. Схемы версий 1 и 2 в core/db/schemas, при миграции значение favorite по умолчанию равно 0.
 
 JDK 21, Android SDK 36.1. Укажите ANDROID_HOME или sdk.dir в локальном local.properties.
 На macOS при нескольких JDK можно выполнить `export JAVA_HOME=$( /usr/libexec/java_home -v 21 )`.

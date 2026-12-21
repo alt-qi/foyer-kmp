@@ -1,3 +1,15 @@
 package dev.foyer
 
+import androidx.compose.runtime.*
+import androidx.room.Room
+import dev.foyer.db.*
+
 actual fun platformName() = "Android"
+
+@Composable
+internal actual fun databaseFactory(file: String): () -> FoyerDatabase {
+    val context = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    return {
+        Room.databaseBuilder<FoyerDatabase>(context, file).openFoyer()
+    }
+}

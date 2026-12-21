@@ -8,7 +8,10 @@ local.properties
 xcuserdata/
 DerivedData/
 *.xcuserstate
-*.db*
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
 *.log
 .env
 *.jks

@@ -7,13 +7,15 @@ import kotlin.test.*
 
 class GraphTest {
     @Test fun resolvesAllFeatures() {
-        val app = initKoin()
+        val db = openDesktopDatabase(kotlin.io.path.createTempFile().toFile())
+        val app = initKoin(db)
         try {
             assertNotNull(app.koin.get<CatalogModel>())
             assertNotNull(app.koin.get<DetailModel>())
             assertNotNull(app.koin.get<FavoritesModel>())
         } finally {
             app.close()
+            db.close()
         }
     }
 }

@@ -1,5 +1,7 @@
 package dev.foyer.domain
 
+import kotlinx.coroutines.flow.Flow
+
 data class Film(
     val id: Int,
     val title: String?,
@@ -19,8 +21,18 @@ enum class Problem { CONNECTION, ACCESS, LIMIT, SERVICE, FORMAT, STORAGE }
 class LoadFailure(val reason: Problem) : Exception(reason.name)
 
 interface FilmRepository {
+    fun favorites(limit: Int): Flow<List<Film>>
+    suspend fun toggle(id: Int)
     suspend fun catalog(page: Int): Page
     suspend fun detail(id: Int): Film
+}
+
+class ObserveFavorites(private val repository: FilmRepository) {
+    operator fun invoke(limit: Int) = repository.favorites(limit)
+}
+
+class ToggleFavorite(private val repository: FilmRepository) {
+    suspend operator fun invoke(id: Int) = repository.toggle(id)
 }
 
 class LoadCatalog(private val repository: FilmRepository) {

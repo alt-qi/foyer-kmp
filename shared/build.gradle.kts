@@ -14,6 +14,7 @@ kotlin {
     }
     sourceSets {
         commonMain.dependencies {
+            implementation(project(":core:db"))
             implementation(project(":core:network"))
             implementation("org.jetbrains.compose.material3:material3:1.9.0")
             implementation(project(":core:domain"))

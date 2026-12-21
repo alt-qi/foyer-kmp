@@ -1,0 +1,15 @@
+pluginManagement {
+    repositories {
+        google { content { includeGroupByRegex("com\\.android.*|androidx.*|com\\.google.*") } }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositories {
+        google { content { includeGroupByRegex("com\\.android.*|androidx.*|com\\.google.*") } }
+        mavenCentral()
+    }
+}
+rootProject.name = "Foyer"
+include(":androidApp", ":desktopApp", ":shared", ":features:main", ":features:detail", ":features:favorites")

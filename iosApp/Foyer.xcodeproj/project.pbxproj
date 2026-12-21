@@ -1,0 +1,113 @@
+// !$*UTF8*$!
+{
+    archiveVersion = 1;
+    classes = {};
+    objectVersion = 56;
+    objects = {
+        AAAAAAAAAAAAAAAAAAAAAAA1 = {
+            isa = PBXProject;
+            attributes = { LastSwiftUpdateCheck = 1640; LastUpgradeCheck = 1640; };
+            buildConfigurationList = AAAAAAAAAAAAAAAAAAAAAAA2;
+            compatibilityVersion = "Xcode 14.0";
+            developmentRegion = en;
+            knownRegions = (en, ru, Base);
+            mainGroup = AAAAAAAAAAAAAAAAAAAAAAA3;
+            productRefGroup = AAAAAAAAAAAAAAAAAAAAAAA4;
+            targets = (AAAAAAAAAAAAAAAAAAAAAAA5);
+        };
+        AAAAAAAAAAAAAAAAAAAAAAA2 = { isa = XCConfigurationList; buildConfigurations = (AAAAAAAAAAAAAAAAAAAAAAA6, AAAAAAAAAAAAAAAAAAAAAAA7); defaultConfigurationName = Release; };
+        AAAAAAAAAAAAAAAAAAAAAAA3 = { isa = PBXGroup; children = (AAAAAAAAAAAAAAAAAAAAAAA8, AAAAAAAAAAAAAAAAAAAAAAA4); sourceTree = "<group>"; };
+        AAAAAAAAAAAAAAAAAAAAAAA4 = { isa = PBXGroup; children = (AAAAAAAAAAAAAAAAAAAAAAA9); name = Products; sourceTree = "<group>"; };
+        AAAAAAAAAAAAAAAAAAAAAAA5 = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = AAAAAAAAAAAAAAAAAAAAAAAA;
+            buildPhases = (AAAAAAAAAAAAAAAAAAAAAAAB, AAAAAAAAAAAAAAAAAAAAAAAC, AAAAAAAAAAAAAAAAAAAAAAAD, AAAAAAAAAAAAAAAAAAAAAAAE);
+            buildRules = ();
+            dependencies = ();
+            name = Foyer;
+            productName = Foyer;
+            productReference = AAAAAAAAAAAAAAAAAAAAAAA9;
+            productType = "com.apple.product-type.application";
+        };
+        AAAAAAAAAAAAAAAAAAAAAAA8 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoyerApp.swift; sourceTree = "<group>"; };
+        AAAAAAAAAAAAAAAAAAAAAAA9 = { isa = PBXFileReference; explicitFileType = wrapper.application; path = Foyer.app; sourceTree = BUILT_PRODUCTS_DIR; };
+        AAAAAAAAAAAAAAAAAAAAAAAA = { isa = XCConfigurationList; buildConfigurations = (AAAAAAAAAAAAAAAAAAAAAA10, AAAAAAAAAAAAAAAAAAAAAA11); defaultConfigurationName = Release; };
+        AAAAAAAAAAAAAAAAAAAAAAAB = {
+            isa = PBXShellScriptBuildPhase;
+            alwaysOutOfDate = 1;
+            buildActionMask = 2147483647;
+            files = ();
+            inputPaths = ();
+            name = "Build FoyerKit";
+            outputPaths = ();
+            runOnlyForDeploymentPostprocessing = 0;
+            shellPath = /bin/sh;
+            shellScript = "set -eu\ncd \"$SRCROOT/..\"\nexport JAVA_HOME=\"${JAVA_HOME:-$(/usr/libexec/java_home -v 21)}\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode\n";
+        };
+        AAAAAAAAAAAAAAAAAAAAAAAC = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (AAAAAAAAAAAAAAAAAAAAAAAF); runOnlyForDeploymentPostprocessing = 0; };
+        AAAAAAAAAAAAAAAAAAAAAAAD = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+        AAAAAAAAAAAAAAAAAAAAAAAE = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+        AAAAAAAAAAAAAAAAAAAAAAAF = { isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAAA8; };
+        AAAAAAAAAAAAAAAAAAAAAAA6 = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                CLANG_ENABLE_MODULES = YES;
+                SDKROOT = iphoneos;
+                IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+                SWIFT_VERSION = 5.0;
+                SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+                ONLY_ACTIVE_ARCH = YES;
+                ENABLE_USER_SCRIPT_SANDBOXING = NO;
+            };
+            name = Debug;
+        };
+        AAAAAAAAAAAAAAAAAAAAAA10 = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                PRODUCT_BUNDLE_IDENTIFIER = dev.foyer.ios;
+                PRODUCT_NAME = Foyer;
+                MARKETING_VERSION = 1.0;
+                CURRENT_PROJECT_VERSION = 1;
+                GENERATE_INFOPLIST_FILE = YES;
+                INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+                INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+                INFOPLIST_FILE = Info.plist;
+                TARGETED_DEVICE_FAMILY = "1,2";
+                FRAMEWORK_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)");
+                OTHER_LDFLAGS = ("$(inherited)", "-framework", FoyerKit, "-lsqlite3");
+            };
+            name = Debug;
+        };
+        AAAAAAAAAAAAAAAAAAAAAAA7 = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                CLANG_ENABLE_MODULES = YES;
+                SDKROOT = iphoneos;
+                IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+                SWIFT_VERSION = 5.0;
+                SWIFT_OPTIMIZATION_LEVEL = "-O";
+                ONLY_ACTIVE_ARCH = NO;
+                ENABLE_USER_SCRIPT_SANDBOXING = NO;
+            };
+            name = Release;
+        };
+        AAAAAAAAAAAAAAAAAAAAAA11 = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                PRODUCT_BUNDLE_IDENTIFIER = dev.foyer.ios;
+                PRODUCT_NAME = Foyer;
+                MARKETING_VERSION = 1.0;
+                CURRENT_PROJECT_VERSION = 1;
+                GENERATE_INFOPLIST_FILE = YES;
+                INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+                INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+                INFOPLIST_FILE = Info.plist;
+                TARGETED_DEVICE_FAMILY = "1,2";
+                FRAMEWORK_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)");
+                OTHER_LDFLAGS = ("$(inherited)", "-framework", FoyerKit, "-lsqlite3");
+            };
+            name = Release;
+        };
+    };
+    rootObject = AAAAAAAAAAAAAAAAAAAAAAA1;
+}

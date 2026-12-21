@@ -5,6 +5,7 @@ import dev.foyer.network.*
 import dev.foyer.db.*
 import kotlinx.coroutines.flow.map
 import dev.foyer.main.mainModule
+import dev.foyer.profile.profileModule
 import dev.foyer.detail.detailModule
 import dev.foyer.favorites.favoritesModule
 import org.koin.dsl.koinApplication
@@ -32,10 +33,19 @@ internal class CachedFilms(private val source: FilmSource, private val dao: Film
 }
 
 private fun dataModule(database: FoyerDatabase) = module {
+    single<SettingsRepository> {
+        object : SettingsRepository {
+            private val dao = database.films()
+            override fun language() = dao.preference("language").map { it ?: "ru" }
+            override suspend fun saveLanguage(tag: String) = dao.savePreference(Preference("language", tag))
+        }
+    }
     single { filmSource() } onClose { it?.close() }
     single<FilmRepository> { CachedFilms(get(), database.films()) }
 }
 private val domainModule = module {
+    factory { ObserveLanguage(get()) }
+    factory { ChangeLanguage(get()) }
     factory { LoadCatalog(get()) }
     factory { ObserveCatalog(get()) }
     factory { ObserveFilm(get()) }
@@ -45,5 +55,5 @@ private val domainModule = module {
 }
 
 internal fun initKoin(database: FoyerDatabase) = koinApplication {
-    modules(dataModule(database), domainModule, mainModule, detailModule, favoritesModule)
+    modules(dataModule(database), domainModule, mainModule, detailModule, favoritesModule, profileModule)
 }

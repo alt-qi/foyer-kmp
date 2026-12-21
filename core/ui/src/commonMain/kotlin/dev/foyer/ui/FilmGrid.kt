@@ -7,6 +7,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.foyer.domain.*
+import dev.foyer.resources.*
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun FilmGrid(
@@ -23,12 +25,12 @@ fun FilmGrid(
         if (approachingEnd && !loading && more) next()
     }
     Column {
-        if (problem != null) TextButton(retry) { Text("Повторить · $problem") }
-        if (!loading && films.isEmpty()) Text(if (saved) "Добавьте фильм в избранное" else "Нет фильмов")
+        if (problem != null) TextButton(retry) { Text(problem.message() + " · " + stringResource(Res.string.retry)) }
+        if (!loading && films.isEmpty()) Text(stringResource(if (saved) Res.string.empty_hint else Res.string.no_films))
         LazyVerticalGrid(GridCells.Adaptive(240.dp), state = grid) {
             items(films, key = { it.id }) { film ->
                 Card(onClick = { open(film.id) }, modifier = Modifier.padding(6.dp).height(165.dp)) {
-                    Text(film.title ?: "Без названия", Modifier.padding(16.dp).weight(1f))
+                    Text(film.title ?: stringResource(Res.string.untitled), Modifier.padding(16.dp).weight(1f))
                     TextButton({ favorite(film.id) }) { Text(if (film.favorite) "♥" else "♡") }
                 }
             }

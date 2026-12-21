@@ -14,15 +14,20 @@ import androidx.navigation3.ui.NavDisplay
 import dev.foyer.db.FoyerDatabase
 import dev.foyer.network.isDemo
 import dev.foyer.main.*
+import dev.foyer.profile.*
+import dev.foyer.resources.*
+import org.jetbrains.compose.resources.stringResource
 import dev.foyer.detail.*
 import dev.foyer.favorites.*
 
 expect fun platformName(): String
+@Composable internal expect fun Localized(tag: String, content: @Composable () -> Unit)
 @Composable internal expect fun databaseFactory(file: String): () -> FoyerDatabase
 
 internal sealed interface Route : NavKey {
     data object Catalog : Route
     data object Favorites : Route
+    data object Profile : Route
     data class Details(val id: Int) : Route
 }
 
@@ -52,6 +57,11 @@ private class AppGraph(private val db: FoyerDatabase) : ViewModel() {
 @Composable
 fun App() {
     val factory = databaseFactory(if (isDemo) "demo.db" else "films.db")
+    Foyer(factory)
+}
+
+@Composable
+internal fun Foyer(factory: () -> FoyerDatabase) {
     val holder = viewModel { AppGraph(factory()) }
     val graph = holder.koin
     val nav = holder.navigator
@@ -62,28 +72,38 @@ fun App() {
     val savedGrid = rememberLazyGridState()
     val open: (Int) -> Unit = { nav.open(Route.Details(it)) }
     LaunchedEffect(Unit) { catalog.start(); favorites.start() }
+    val profile = viewModel { graph.get<ProfileModel>() }
+    val settings by profile.state.collectAsState()
+    Localized(settings.language) {
     MaterialTheme(colorScheme = darkColorScheme()) {
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.safeDrawingPadding().padding(20.dp)) {
-                Text("Foyer  /  " + platformName(), style = MaterialTheme.typography.headlineMedium)
-                if (isDemo) Text("Демо · для подключения задайте KINOPOISK_API_KEY")
+                Text(stringResource(Res.string.brand) + "  /  " + platformName(), style = MaterialTheme.typography.headlineMedium)
+                if (isDemo) Text(stringResource(Res.string.demo))
                 NavDisplay(backStack = nav.stack, onBack = nav::back, entryProvider = { route ->
                     NavEntry(route) {
                         Column {
                             when (route) {
                                 Route.Catalog -> {
-                                    TextButton({ nav.open(Route.Favorites) }) { Text("Избранное") }
+                                    Row {
+                                        TextButton({ nav.open(Route.Favorites) }) { Text(stringResource(Res.string.favorites)) }
+                                        TextButton({ nav.open(Route.Profile) }) { Text(stringResource(Res.string.profile)) }
+                                    }
                                     Catalog(catalog.state.collectAsState().value, catalogGrid, open,
                                         catalog::favorite, catalog::loadNextPage, catalog::retry)
                                 }
+                                Route.Profile -> {
+                                    TextButton(nav::back) { Text(stringResource(Res.string.back)) }
+                                    Profile(settings, isDemo, platformName(), profile::choose)
+                                }
                                 Route.Favorites -> {
-                                    TextButton(nav::back) { Text("Назад") }
+                                    TextButton(nav::back) { Text(stringResource(Res.string.back)) }
                                     Favorites(favorites.state.collectAsState().value, savedGrid, open,
                                         favorites::favorite, favorites::loadNextPage)
                                 }
                                 is Route.Details -> {
                                     LaunchedEffect(route.id) { detail.select(route.id) }
-                                    TextButton(nav::back) { Text("Назад") }
+                                    TextButton(nav::back) { Text(stringResource(Res.string.back)) }
                                     val state by detail.state.collectAsState()
                                     if (state.id == route.id) Detail(state, detail::favorite) { detail.select(route.id) }
                                 }
@@ -93,5 +113,6 @@ fun App() {
                 })
             }
         }
+    }
     }
 }

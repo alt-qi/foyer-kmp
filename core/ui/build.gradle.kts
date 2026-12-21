@@ -10,7 +10,13 @@ kotlin {
         commonMain.dependencies {
             api("org.jetbrains.compose.material3:material3:1.9.0")
             api(project(":core:domain"))
+            api(compose.components.resources)
         }
         commonTest.dependencies { implementation(kotlin("test")) }
     }
+}
+
+compose.resources {
+    publicResClass = true
+    packageOfResClass = "dev.foyer.resources"
 }

@@ -16,3 +16,11 @@ internal actual fun databaseFactory(file: String): () -> FoyerDatabase {
 }
 
 fun MainViewController() = androidx.compose.ui.window.ComposeUIViewController { App() }
+
+@Composable
+internal actual fun Localized(tag: String, content: @Composable () -> Unit) {
+    key(tag) {
+        NSUserDefaults.standardUserDefaults.setObject(listOf(tag), forKey = "AppleLanguages")
+        content()
+    }
+}

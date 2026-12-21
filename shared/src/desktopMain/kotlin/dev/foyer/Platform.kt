@@ -19,3 +19,11 @@ internal fun openDesktopDatabase(file: java.io.File): FoyerDatabase {
     file.parentFile?.mkdirs()
     return Room.databaseBuilder<FoyerDatabase>(name = file.absolutePath).openFoyer()
 }
+
+@Composable
+internal actual fun Localized(tag: String, content: @Composable () -> Unit) {
+    key(tag) {
+        java.util.Locale.setDefault(java.util.Locale.forLanguageTag(tag))
+        content()
+    }
+}

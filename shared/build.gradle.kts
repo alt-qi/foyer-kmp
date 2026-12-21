@@ -14,6 +14,7 @@ kotlin {
     }
     sourceSets {
         commonMain.dependencies {
+            implementation(project(":features:profile"))
             implementation("org.jetbrains.androidx.navigation3:navigation3-ui:1.0.0-alpha06")
             implementation(project(":core:ui"))
             implementation(project(":core:db"))
@@ -28,7 +29,11 @@ kotlin {
         }
         commonTest.dependencies { implementation(kotlin("test")) }
         named("desktopTest") {
-            dependencies { implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.10.2") }
+            dependencies {
+                implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.10.2")
+                implementation(compose.desktop.currentOs)
+                implementation(compose.desktop.uiTestJUnit4)
+            }
         }
     }
 }

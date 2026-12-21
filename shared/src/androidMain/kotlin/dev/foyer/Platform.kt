@@ -13,3 +13,14 @@ internal actual fun databaseFactory(file: String): () -> FoyerDatabase {
         Room.databaseBuilder<FoyerDatabase>(context, file).openFoyer()
     }
 }
+
+@Composable
+internal actual fun Localized(tag: String, content: @Composable () -> Unit) {
+    key(tag) {
+        val locale = java.util.Locale.forLanguageTag(tag)
+        val config = android.content.res.Configuration(androidx.compose.ui.platform.LocalConfiguration.current)
+        config.setLocale(locale)
+        android.os.LocaleList.setDefault(android.os.LocaleList(locale))
+        CompositionLocalProvider(androidx.compose.ui.platform.LocalConfiguration provides config, content = content)
+    }
+}

@@ -1,6 +1,6 @@
-# Foyer · lab-7
+# Foyer · lab-8
 
-Nav3 управляет переходами Каталог → Избранное → Детали(id). Вернитесь назад в исходный список. Проверки стека и двух списков — `./gradlew :shared:desktopTest`.
+Профиль позволяет сменить язык интерфейса (русский и английский). Подписи берутся из Compose Resources, настройка сохраняется в Room. У каждой платформы своя иконка. Тест переключения на Desktop — `./gradlew :shared:desktopTest`.
 
 JDK 21, Android SDK 36.1. Укажите ANDROID_HOME или sdk.dir в локальном local.properties.
 На macOS при нескольких JDK можно выполнить `export JAVA_HOME=$( /usr/libexec/java_home -v 21 )`.

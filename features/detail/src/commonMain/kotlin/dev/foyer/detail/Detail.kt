@@ -9,6 +9,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.foyer.domain.*
+import dev.foyer.ui.message
+import dev.foyer.resources.*
+import org.jetbrains.compose.resources.stringResource
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import org.koin.dsl.module
@@ -58,13 +61,13 @@ class DetailModel(
 fun Detail(state: DetailState, favorite: (Int) -> Unit, retry: () -> Unit) {
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (state.loading) item { LinearProgressIndicator() }
-        if (state.error != null) item { TextButton(retry) { Text("Повторить · " + state.error) } }
+        if (state.error != null) item { TextButton(retry) { Text(state.error.message() + " · " + stringResource(Res.string.retry)) } }
         state.film?.let { film ->
-            item { Text(film.title ?: "Без названия", style = MaterialTheme.typography.headlineMedium) }
+            item { Text(film.title ?: stringResource(Res.string.untitled), style = MaterialTheme.typography.headlineMedium) }
             item { Text(film.description.orEmpty()) }
             item {
                 Button({ favorite(film.id) }) {
-                    Text(if (film.favorite) "Убрать" else "В избранное")
+                    Text(stringResource(if (film.favorite) Res.string.remove else Res.string.add))
                 }
             }
         }

@@ -15,6 +15,9 @@ data class Film(
 
 data class Page(val items: List<Film>, val totalPages: Int)
 
+enum class Problem { CONNECTION, ACCESS, LIMIT, SERVICE, FORMAT, STORAGE }
+class LoadFailure(val reason: Problem) : Exception(reason.name)
+
 interface FilmRepository {
     suspend fun catalog(page: Int): Page
     suspend fun detail(id: Int): Film

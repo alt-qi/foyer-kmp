@@ -1,19 +1,22 @@
 package dev.foyer
 
 import dev.foyer.domain.*
+import dev.foyer.network.*
 import dev.foyer.main.mainModule
 import dev.foyer.detail.detailModule
 import dev.foyer.favorites.favoritesModule
 import org.koin.dsl.koinApplication
-import org.koin.dsl.module
+import org.koin.dsl.*
 
-private class LocalFilms : FilmRepository {
-    val sample = Film(1, "Стеклянный берег", description = "Ночная поездка по побережью меняет маршрут двух друзей.")
-    override suspend fun catalog(page: Int) = Page(listOf(sample), 1)
-    override suspend fun detail(id: Int) = sample.also { require(id == it.id) }
+private class RemoteFilms(private val source: FilmSource) : FilmRepository {
+    override suspend fun catalog(page: Int) = source.catalog(page)
+    override suspend fun detail(id: Int) = source.detail(id)
 }
 
-private val dataModule = module { single<FilmRepository> { LocalFilms() } }
+private val dataModule = module {
+    single { filmSource() } onClose { it?.close() }
+    single<FilmRepository> { RemoteFilms(get()) }
+}
 private val domainModule = module {
     factory { LoadCatalog(get()) }
     factory { LoadDetail(get()) }

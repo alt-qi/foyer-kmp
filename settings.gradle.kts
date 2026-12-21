@@ -12,4 +12,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "Foyer"
-include(":androidApp", ":desktopApp", ":shared", ":features:main", ":features:detail", ":features:favorites")
+include(":core:domain", ":androidApp", ":desktopApp", ":shared", ":features:main", ":features:detail", ":features:favorites")

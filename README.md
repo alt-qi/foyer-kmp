@@ -1,6 +1,6 @@
-# Foyer · lab-1
+# Foyer · lab-2
 
-Общая стартовая страница показывает платформу через expect/actual и три заголовка из независимых модулей каталога, деталей и избранного.
+Изолированный граф initKoin объединяет dataModule, domainModule и три feature-модуля. Стартовый экран получает локальный фильм через UseCase. Проверка графа — `./gradlew :shared:desktopTest`.
 
 JDK 21, Android SDK 36.1. Укажите ANDROID_HOME или sdk.dir в локальном local.properties.
 На macOS при нескольких JDK можно выполнить `export JAVA_HOME=$( /usr/libexec/java_home -v 21 )`.

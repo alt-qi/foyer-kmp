@@ -1,6 +1,6 @@
-# Foyer · lab-4
+# Foyer · lab-5
 
-Room хранит фильмы в файловой БД. Выберите фильм и добавьте в избранное, затем перезапустите приложение и проверьте счётчик. DAO отдаёт список через Flow. Схемы версий 1 и 2 в core/db/schemas, при миграции значение favorite по умолчанию равно 0.
+Каталог и карточка подписаны на Room через Repository, UseCase и ViewModel. Сохраните фильм, перезапустите без сети и откройте его в избранном. Обновление сохраняет описание и отметку. Проверка миграции — `./gradlew :core:db:desktopTest`.
 
 JDK 21, Android SDK 36.1. Укажите ANDROID_HOME или sdk.dir в локальном local.properties.
 На macOS при нескольких JDK можно выполнить `export JAVA_HOME=$( /usr/libexec/java_home -v 21 )`.

@@ -20,11 +20,15 @@ data class Page(val items: List<Film>, val totalPages: Int)
 enum class Problem { CONNECTION, ACCESS, LIMIT, SERVICE, FORMAT, STORAGE }
 class LoadFailure(val reason: Problem) : Exception(reason.name)
 
+data class Refresh(val lastPage: Int, val warning: Problem? = null)
+
 interface FilmRepository {
+    fun watchCatalog(through: Int): Flow<List<Film>>
+    fun watchFilm(id: Int): Flow<Film?>
     fun favorites(limit: Int): Flow<List<Film>>
     suspend fun toggle(id: Int)
-    suspend fun catalog(page: Int): Page
-    suspend fun detail(id: Int): Film
+    suspend fun catalog(page: Int): Refresh
+    suspend fun detail(id: Int)
 }
 
 class ObserveFavorites(private val repository: FilmRepository) {
@@ -33,6 +37,14 @@ class ObserveFavorites(private val repository: FilmRepository) {
 
 class ToggleFavorite(private val repository: FilmRepository) {
     suspend operator fun invoke(id: Int) = repository.toggle(id)
+}
+
+class ObserveCatalog(private val repository: FilmRepository) {
+    operator fun invoke(through: Int) = repository.watchCatalog(through)
+}
+
+class ObserveFilm(private val repository: FilmRepository) {
+    operator fun invoke(id: Int) = repository.watchFilm(id)
 }
 
 class LoadCatalog(private val repository: FilmRepository) {

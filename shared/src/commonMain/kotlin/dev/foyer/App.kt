@@ -1,62 +1,55 @@
 package dev.foyer
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import dev.foyer.domain.*
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.foyer.db.FoyerDatabase
 import dev.foyer.network.isDemo
 import dev.foyer.main.*
-import kotlinx.coroutines.launch
 import dev.foyer.detail.*
 import dev.foyer.favorites.*
 
 expect fun platformName(): String
-@Composable internal expect fun databaseFactory(file: String): () -> dev.foyer.db.FoyerDatabase
+@Composable internal expect fun databaseFactory(file: String): () -> FoyerDatabase
+
+private class AppGraph(private val db: FoyerDatabase) : ViewModel() {
+    private val app = initKoin(db)
+    val koin = app.koin
+
+    override fun onCleared() {
+        app.close()
+        db.close()
+    }
+}
 
 @Composable
 fun App() {
     val factory = databaseFactory(if (isDemo) "demo.db" else "films.db")
-    val db = remember { factory() }
-    val graph = remember { initKoin(db) }
-    DisposableEffect(Unit) { onDispose { graph.close(); db.close() } }
-    val scope = rememberCoroutineScope()
-    val catalog = remember { graph.koin.get<CatalogModel>() }
-    val detail = remember { graph.koin.get<DetailModel>() }
-    val favorites = remember { graph.koin.get<FavoritesModel>() }
-    var films by remember { mutableStateOf(emptyList<Film>()) }
-    var selected by remember { mutableStateOf<Film?>(null) }
-    var id by remember { mutableStateOf<Int?>(null) }
-    var error by remember { mutableStateOf<Problem?>(null) }
-    LaunchedEffect(id) {
-        try {
-            error = null
-            selected = null
-            val current = id
-            if (current == null) films = catalog.films() else selected = detail.film(current)
-        } catch (e: LoadFailure) {
-            error = e.reason
-        }
-    }
+    val graph = viewModel { AppGraph(factory()) }.koin
+    val catalog = viewModel { graph.get<CatalogModel>() }
+    val detail = viewModel { graph.get<DetailModel>() }
+    val favorites = viewModel { graph.get<FavoritesModel>() }
+    var saved by remember { mutableStateOf(false) }
+    var selected by remember { mutableStateOf<Int?>(null) }
+    val open: (Int) -> Unit = { selected = it; detail.select(it) }
+    LaunchedEffect(Unit) { catalog.start(); favorites.start() }
     MaterialTheme(colorScheme = darkColorScheme()) {
         Surface(Modifier.fillMaxSize()) {
-            Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                Text("Foyer  /  " + platformName(), style = MaterialTheme.typography.headlineLarge)
+            Column(Modifier.safeDrawingPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("Foyer  /  " + platformName(), style = MaterialTheme.typography.headlineMedium)
                 if (isDemo) Text("Демо · для подключения задайте KINOPOISK_API_KEY")
-                error?.let { Text("Ошибка · $it") }
-                if (id == null) films.forEach { film ->
-                    TextButton(onClick = { id = film.id }) { Catalog(listOf(film)) }
-                } else Button(onClick = { id = null }) { Text("Назад") }
-                selected?.let { Detail(it) }
-                val saved by favorites.items.collectAsState(emptyList())
-                selected?.let { film ->
-                    Button(onClick = { scope.launch { favorites.toggle(film.id) } }) {
-                        Text(if (saved.any { it.id == film.id }) "Убрать" else "В избранное")
-                    }
+                if (selected != null) {
+                    TextButton({ selected = null }) { Text("Назад") }
+                    Detail(detail.state.collectAsState().value, detail::favorite) { selected?.let(detail::select) }
+                } else {
+                    TextButton({ saved = !saved }) { Text(if (saved) "Каталог" else "Избранное") }
+                    if (saved) Favorites(favorites.state.collectAsState().value, open, favorites::favorite)
+                    else Catalog(catalog.state.collectAsState().value, open, catalog::favorite, catalog::refresh)
                 }
-                Favorites(saved.size)
             }
         }
     }

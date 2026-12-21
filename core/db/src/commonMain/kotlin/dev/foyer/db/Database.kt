@@ -41,6 +41,21 @@ abstract class FilmDao {
     @Query("SELECT * FROM films WHERE favorite = 1 ORDER BY title COLLATE NOCASE, id LIMIT :limit OFFSET :offset")
     abstract fun favorites(limit: Int, offset: Int = 0): Flow<List<FilmEntity>>
 
+    @Query("UPDATE films SET page = NULL, position = NULL WHERE page = :number OR page > :last")
+    protected abstract suspend fun clearMembership(number: Int, last: Int)
+
+    @Transaction
+    open suspend fun replacePage(number: Int, last: Int, items: List<Film>) {
+        clearMembership(number, last)
+        items.distinctBy { it.id }.forEachIndexed { index, film ->
+            // The first appearance wins when adjacent pages overlap.
+            if ((find(film.id)?.page ?: number) >= number) merge(film, number, index)
+        }
+    }
+
+    @Query("SELECT COALESCE(MAX(page), 0) FROM films")
+    abstract suspend fun cachedPages(): Int
+
     @Transaction
     open suspend fun merge(film: Film, page: Int? = null, position: Int? = null) {
         val old = find(film.id)

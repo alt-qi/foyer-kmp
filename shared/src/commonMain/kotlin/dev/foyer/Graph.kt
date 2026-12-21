@@ -11,10 +11,22 @@ import org.koin.dsl.koinApplication
 import org.koin.dsl.*
 
 internal class CachedFilms(private val source: FilmSource, private val dao: FilmDao) : FilmRepository {
-    override suspend fun catalog(page: Int) = source.catalog(page).also { result ->
-        result.items.forEachIndexed { index, film -> dao.merge(film, page, index) }
+    override fun watchCatalog(through: Int) = dao.catalog(through).map { rows -> rows.map { it.toFilm() } }
+    override fun watchFilm(id: Int) = dao.watch(id).map { it?.toFilm() }
+
+    override suspend fun catalog(page: Int): Refresh {
+        val result = try {
+            source.catalog(page)
+        } catch (failure: LoadFailure) {
+            val cached = dao.cachedPages()
+            if (page > cached) throw failure
+            return Refresh(cached, failure.reason)
+        }
+        dao.replacePage(page, result.totalPages, result.items)
+        return Refresh(result.totalPages)
     }
-    override suspend fun detail(id: Int) = source.detail(id).also { dao.merge(it) }
+
+    override suspend fun detail(id: Int) = dao.merge(source.detail(id))
     override suspend fun toggle(id: Int) = dao.toggle(id)
     override fun favorites(limit: Int) = dao.favorites(limit).map { rows -> rows.map { it.toFilm() } }
 }
@@ -25,6 +37,8 @@ private fun dataModule(database: FoyerDatabase) = module {
 }
 private val domainModule = module {
     factory { LoadCatalog(get()) }
+    factory { ObserveCatalog(get()) }
+    factory { ObserveFilm(get()) }
     factory { LoadDetail(get()) }
     factory { ToggleFavorite(get()) }
     factory { ObserveFavorites(get()) }

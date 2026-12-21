@@ -5,6 +5,9 @@ import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import dev.foyer.domain.*
 import dev.foyer.resources.*
@@ -24,17 +27,30 @@ fun FilmGrid(
     LaunchedEffect(approachingEnd, films.size, loading, more) {
         if (approachingEnd && !loading && more) next()
     }
-    Column {
-        if (problem != null) TextButton(retry) { Text(problem.message() + " · " + stringResource(Res.string.retry)) }
-        if (!loading && films.isEmpty()) Text(stringResource(if (saved) Res.string.empty_hint else Res.string.no_films))
-        LazyVerticalGrid(GridCells.Adaptive(240.dp), state = grid) {
-            items(films, key = { it.id }) { film ->
-                Card(onClick = { open(film.id) }, modifier = Modifier.padding(6.dp).height(165.dp)) {
-                    Text(film.title ?: stringResource(Res.string.untitled), Modifier.padding(16.dp).weight(1f))
-                    TextButton({ favorite(film.id) }) { Text(if (film.favorite) "♥" else "♡") }
+    Column(Modifier.fillMaxSize()) {
+        if (problem != null) Warning(problem, films.isNotEmpty(), retry)
+        if (!loading && films.isEmpty() && problem == null) {
+            Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center) {
+                Text(stringResource(if (saved) Res.string.empty else Res.string.no_films),
+                    style = MaterialTheme.typography.headlineSmall)
+                if (saved) Text(stringResource(Res.string.empty_hint), Modifier.widthIn(max = 360.dp).padding(top = 12.dp),
+                    textAlign = TextAlign.Center, color = FoyerColors.onSurfaceVariant)
+            }
+        }
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(144.dp), state = grid,
+            modifier = Modifier.fillMaxSize().testTag(if (saved) "saved-grid" else "catalog-grid"),
+            verticalArrangement = Arrangement.spacedBy(22.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            contentPadding = PaddingValues(top = 8.dp, bottom = 28.dp)
+        ) {
+            items(films, key = { it.id }) { film -> FilmCard(film, open, favorite) }
+            if (loading) item(span = { GridItemSpan(maxLineSpan) }) {
+                Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(Modifier.size(28.dp))
                 }
             }
-            if (loading) item(span = { GridItemSpan(maxLineSpan) }) { LinearProgressIndicator() }
         }
     }
 }

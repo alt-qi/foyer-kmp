@@ -8,7 +8,6 @@ import dev.foyer.main.mainModule
 import dev.foyer.profile.profileModule
 import dev.foyer.detail.detailModule
 import dev.foyer.favorites.favoritesModule
-import org.koin.dsl.koinApplication
 import org.koin.dsl.*
 
 internal class CachedFilms(private val source: FilmSource, private val dao: FilmDao) : FilmRepository {
@@ -28,11 +27,22 @@ internal class CachedFilms(private val source: FilmSource, private val dao: Film
     }
 
     override suspend fun detail(id: Int) = dao.merge(source.detail(id))
-    override suspend fun toggle(id: Int) = dao.toggle(id)
+    override suspend fun toggle(id: Int) {
+        dao.toggle(id)
+        // The local change commits first. A card saved from the collection can still lack a synopsis.
+        val row = dao.find(id) ?: return
+        if (row.favorite && !row.detailed && row.description.isNullOrBlank()) {
+            try {
+                detail(id)
+            } catch (_: LoadFailure) {
+                // Keep the summary offline. Opening details will retry with visible status.
+            }
+        }
+    }
     override fun favorites(limit: Int) = dao.favorites(limit).map { rows -> rows.map { it.toFilm() } }
 }
 
-private fun dataModule(database: FoyerDatabase) = module {
+private fun dataModule(database: FoyerDatabase, demo: Boolean) = module {
     single<SettingsRepository> {
         object : SettingsRepository {
             private val dao = database.films()
@@ -40,7 +50,7 @@ private fun dataModule(database: FoyerDatabase) = module {
             override suspend fun saveLanguage(tag: String) = dao.savePreference(Preference("language", tag))
         }
     }
-    single { filmSource() } onClose { it?.close() }
+    single<FilmSource> { if (demo) DemoFilms() else filmSource() } onClose { it?.close() }
     single<FilmRepository> { CachedFilms(get(), database.films()) }
 }
 private val domainModule = module {
@@ -54,6 +64,6 @@ private val domainModule = module {
     factory { ObserveFavorites(get()) }
 }
 
-internal fun initKoin(database: FoyerDatabase) = koinApplication {
-    modules(dataModule(database), domainModule, mainModule, detailModule, favoritesModule, profileModule)
+internal fun initKoin(database: FoyerDatabase, demo: Boolean = isDemo) = koinApplication {
+    modules(dataModule(database, demo), domainModule, mainModule, detailModule, favoritesModule, profileModule)
 }

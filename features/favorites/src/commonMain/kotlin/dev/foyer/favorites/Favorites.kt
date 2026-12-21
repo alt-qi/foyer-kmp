@@ -1,19 +1,14 @@
 package dev.foyer.favorites
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.runtime.Composable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.foyer.domain.*
+import dev.foyer.ui.FilmGrid
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import org.koin.dsl.module
-import dev.foyer.ui.FilmGrid
-import androidx.compose.foundation.lazy.grid.LazyGridState
 
 val favoritesModule = module { factory { FavoritesModel(get(), get()) } }
 

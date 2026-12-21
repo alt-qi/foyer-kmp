@@ -24,3 +24,10 @@ internal actual fun Localized(tag: String, content: @Composable () -> Unit) {
         CompositionLocalProvider(androidx.compose.ui.platform.LocalConfiguration provides config, content = content)
     }
 }
+
+/** Standalone preview for Android tooling and instrumentation, isolated from the app's files. */
+@Composable
+fun DemoPreview() {
+    val context = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    Foyer(demo = true) { Room.inMemoryDatabaseBuilder<FoyerDatabase>(context).openFoyer() }
+}

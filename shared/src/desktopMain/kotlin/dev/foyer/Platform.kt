@@ -27,3 +27,8 @@ internal actual fun Localized(tag: String, content: @Composable () -> Unit) {
         content()
     }
 }
+
+@Composable
+fun DesktopDemo(file: java.io.File) {
+    Foyer(demo = true) { openDesktopDatabase(file) }
+}

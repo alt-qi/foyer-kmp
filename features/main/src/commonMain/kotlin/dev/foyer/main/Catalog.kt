@@ -1,26 +1,21 @@
 package dev.foyer.main
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.runtime.Composable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.foyer.domain.*
+import dev.foyer.ui.FilmGrid
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import org.koin.dsl.module
-import dev.foyer.ui.FilmGrid
-import androidx.compose.foundation.lazy.grid.LazyGridState
 
 val mainModule = module { factory { CatalogModel(get(), get(), get()) } }
 
 data class CatalogState(
     val items: List<Film> = emptyList(),
     val page: Int = 0,
-    val loading: Boolean = false,
+    val loading: Boolean = true,
     val end: Boolean = false,
     val error: Problem? = null,
     val cached: Problem? = null
@@ -38,7 +33,7 @@ class CatalogModel(
     fun start() {
         if (observing != null) return
         watch(1)
-        loadNextPage()
+        request(1)
     }
 
     private fun watch(through: Int) {
@@ -65,7 +60,7 @@ class CatalogModel(
                 val result = load(number)
                 // Include the newly committed page before rearming the scroll trigger.
                 val rows = observe(number).first()
-                current.value = CatalogState(rows, number, end = number >= result.lastPage, cached = result.warning)
+                current.value = CatalogState(rows, number, loading = false, end = number >= result.lastPage, cached = result.warning)
                 watch(number)
             } catch (e: CancellationException) {
                 throw e

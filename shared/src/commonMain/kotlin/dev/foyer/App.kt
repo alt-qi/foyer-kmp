@@ -8,6 +8,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.ui.NavDisplay
 import dev.foyer.db.FoyerDatabase
 import dev.foyer.network.isDemo
 import dev.foyer.main.*
@@ -17,9 +20,28 @@ import dev.foyer.favorites.*
 expect fun platformName(): String
 @Composable internal expect fun databaseFactory(file: String): () -> FoyerDatabase
 
+internal sealed interface Route : NavKey {
+    data object Catalog : Route
+    data object Favorites : Route
+    data class Details(val id: Int) : Route
+}
+
+internal class Navigator {
+    val stack = mutableStateListOf<Route>(Route.Catalog)
+    fun back() {
+        if (stack.size > 1) stack.removeAt(stack.lastIndex)
+    }
+    fun open(route: Route) {
+        if (stack.last() == route) return
+        if (stack.last() is Route.Details) back()
+        if (stack.last() != route) stack.add(route)
+    }
+}
+
 private class AppGraph(private val db: FoyerDatabase) : ViewModel() {
     private val app = initKoin(db)
     val koin = app.koin
+    val navigator = Navigator()
 
     override fun onCleared() {
         app.close()
@@ -30,29 +52,45 @@ private class AppGraph(private val db: FoyerDatabase) : ViewModel() {
 @Composable
 fun App() {
     val factory = databaseFactory(if (isDemo) "demo.db" else "films.db")
-    val graph = viewModel { AppGraph(factory()) }.koin
+    val holder = viewModel { AppGraph(factory()) }
+    val graph = holder.koin
+    val nav = holder.navigator
     val catalog = viewModel { graph.get<CatalogModel>() }
     val detail = viewModel { graph.get<DetailModel>() }
     val favorites = viewModel { graph.get<FavoritesModel>() }
     val catalogGrid = rememberLazyGridState()
     val savedGrid = rememberLazyGridState()
-    var saved by remember { mutableStateOf(false) }
-    var selected by remember { mutableStateOf<Int?>(null) }
-    val open: (Int) -> Unit = { selected = it; detail.select(it) }
+    val open: (Int) -> Unit = { nav.open(Route.Details(it)) }
     LaunchedEffect(Unit) { catalog.start(); favorites.start() }
     MaterialTheme(colorScheme = darkColorScheme()) {
         Surface(Modifier.fillMaxSize()) {
-            Column(Modifier.safeDrawingPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.safeDrawingPadding().padding(20.dp)) {
                 Text("Foyer  /  " + platformName(), style = MaterialTheme.typography.headlineMedium)
                 if (isDemo) Text("Демо · для подключения задайте KINOPOISK_API_KEY")
-                if (selected != null) {
-                    TextButton({ selected = null }) { Text("Назад") }
-                    Detail(detail.state.collectAsState().value, detail::favorite) { selected?.let(detail::select) }
-                } else {
-                    TextButton({ saved = !saved }) { Text(if (saved) "Каталог" else "Избранное") }
-                    if (saved) Favorites(favorites.state.collectAsState().value, savedGrid, open, favorites::favorite, favorites::loadNextPage)
-                    else Catalog(catalog.state.collectAsState().value, catalogGrid, open, catalog::favorite, catalog::loadNextPage, catalog::retry)
-                }
+                NavDisplay(backStack = nav.stack, onBack = nav::back, entryProvider = { route ->
+                    NavEntry(route) {
+                        Column {
+                            when (route) {
+                                Route.Catalog -> {
+                                    TextButton({ nav.open(Route.Favorites) }) { Text("Избранное") }
+                                    Catalog(catalog.state.collectAsState().value, catalogGrid, open,
+                                        catalog::favorite, catalog::loadNextPage, catalog::retry)
+                                }
+                                Route.Favorites -> {
+                                    TextButton(nav::back) { Text("Назад") }
+                                    Favorites(favorites.state.collectAsState().value, savedGrid, open,
+                                        favorites::favorite, favorites::loadNextPage)
+                                }
+                                is Route.Details -> {
+                                    LaunchedEffect(route.id) { detail.select(route.id) }
+                                    TextButton(nav::back) { Text("Назад") }
+                                    val state by detail.state.collectAsState()
+                                    if (state.id == route.id) Detail(state, detail::favorite) { detail.select(route.id) }
+                                }
+                            }
+                        }
+                    }
+                })
             }
         }
     }

@@ -1,6 +1,7 @@
 package dev.foyer
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -33,6 +34,8 @@ fun App() {
     val catalog = viewModel { graph.get<CatalogModel>() }
     val detail = viewModel { graph.get<DetailModel>() }
     val favorites = viewModel { graph.get<FavoritesModel>() }
+    val catalogGrid = rememberLazyGridState()
+    val savedGrid = rememberLazyGridState()
     var saved by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<Int?>(null) }
     val open: (Int) -> Unit = { selected = it; detail.select(it) }
@@ -47,8 +50,8 @@ fun App() {
                     Detail(detail.state.collectAsState().value, detail::favorite) { selected?.let(detail::select) }
                 } else {
                     TextButton({ saved = !saved }) { Text(if (saved) "Каталог" else "Избранное") }
-                    if (saved) Favorites(favorites.state.collectAsState().value, open, favorites::favorite)
-                    else Catalog(catalog.state.collectAsState().value, open, catalog::favorite, catalog::refresh)
+                    if (saved) Favorites(favorites.state.collectAsState().value, savedGrid, open, favorites::favorite, favorites::loadNextPage)
+                    else Catalog(catalog.state.collectAsState().value, catalogGrid, open, catalog::favorite, catalog::loadNextPage, catalog::retry)
                 }
             }
         }

@@ -14,6 +14,7 @@ kotlin {
     }
     sourceSets {
         commonMain.dependencies {
+            implementation(project(":core:ui"))
             implementation(project(":core:db"))
             implementation(project(":core:network"))
             implementation("org.jetbrains.compose.material3:material3:1.9.0")
@@ -25,5 +26,8 @@ kotlin {
             implementation(project(":features:detail"))
         }
         commonTest.dependencies { implementation(kotlin("test")) }
+        named("desktopTest") {
+            dependencies { implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.10.2") }
+        }
     }
 }

@@ -12,13 +12,18 @@ import dev.foyer.domain.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import org.koin.dsl.module
+import dev.foyer.ui.FilmGrid
+import androidx.compose.foundation.lazy.grid.LazyGridState
 
 val mainModule = module { factory { CatalogModel(get(), get(), get()) } }
 
 data class CatalogState(
     val items: List<Film> = emptyList(),
-    val loading: Boolean = true,
-    val error: Problem? = null
+    val page: Int = 0,
+    val loading: Boolean = false,
+    val end: Boolean = false,
+    val error: Problem? = null,
+    val cached: Problem? = null
 )
 
 class CatalogModel(
@@ -32,17 +37,42 @@ class CatalogModel(
 
     fun start() {
         if (observing != null) return
-        observing = viewModelScope.launch {
-            observe(1).collect { rows -> current.update { it.copy(items = rows) } }
-        }
-        refresh()
+        watch(1)
+        loadNextPage()
     }
 
-    fun refresh() {
+    private fun watch(through: Int) {
+        observing?.cancel()
+        observing = viewModelScope.launch {
+            observe(through).collect { rows -> current.update { it.copy(items = rows) } }
+        }
+    }
+
+    fun loadNextPage() {
+        val s = current.value
+        if (!s.loading && !s.end && s.error == null) request(s.page + 1)
+    }
+
+    fun retry() {
+        val s = current.value
+        if (!s.loading) request(if (s.error != null) s.page + 1 else 1)
+    }
+
+    private fun request(number: Int) {
+        current.update { it.copy(loading = true, error = null) }
         viewModelScope.launch {
-            current.update { it.copy(loading = true, error = null) }
-            val error = try { load(1).warning } catch (e: LoadFailure) { e.reason }
-            current.update { it.copy(loading = false, error = error) }
+            try {
+                val result = load(number)
+                // Include the newly committed page before rearming the scroll trigger.
+                val rows = observe(number).first()
+                current.value = CatalogState(rows, number, end = number >= result.lastPage, cached = result.warning)
+                watch(number)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                val reason = (e as? LoadFailure)?.reason ?: Problem.STORAGE
+                current.update { it.copy(loading = false, error = reason) }
+            }
         }
     }
 
@@ -50,15 +80,8 @@ class CatalogModel(
 }
 
 @Composable
-fun Catalog(state: CatalogState, open: (Int) -> Unit, favorite: (Int) -> Unit, retry: () -> Unit) {
-    if (state.loading) LinearProgressIndicator()
-    if (state.error != null) TextButton(onClick = retry) { Text("Повторить · " + state.error) }
-    LazyColumn {
-        items(state.items, key = { it.id }) { film ->
-            Row {
-                TextButton({ open(film.id) }, Modifier.weight(1f)) { Text(film.title ?: "Без названия") }
-                TextButton({ favorite(film.id) }) { Text(if (film.favorite) "♥" else "♡") }
-            }
-        }
-    }
+fun Catalog(state: CatalogState, grid: LazyGridState, open: (Int) -> Unit, favorite: (Int) -> Unit,
+            next: () -> Unit, retry: () -> Unit) {
+    FilmGrid(state.items, grid, false, state.loading, !state.end && state.error == null,
+        state.error ?: state.cached, open, favorite, next, retry)
 }

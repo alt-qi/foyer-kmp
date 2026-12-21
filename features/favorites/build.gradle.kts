@@ -8,6 +8,7 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
+            implementation(project(":core:ui"))
             implementation("org.jetbrains.compose.material3:material3:1.9.0")
             implementation(project(":core:domain"))
             implementation("io.insert-koin:koin-core:4.1.1")
